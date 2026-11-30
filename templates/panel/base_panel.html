@@ -3,7 +3,7 @@
 {% block content %}
 <section class="seccion">
     <div class="panel-header">
-        <h1>🛠️ Panel de <span>administración</span></h1>
+        <h1><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg> Panel de <span>administración</span></h1>
         <a class="btn-secundario" href="/admin/">⚙️ Django Admin completo</a>
     </div>
 
@@ -30,7 +30,7 @@
         <a class="btn-principal" href="{% url 'producto_nuevo' %}">+ Nuevo producto</a>
         <a class="btn-principal" href="{% url 'proyecto_nuevo' %}">+ Nuevo proyecto</a>
         <a class="btn-secundario" href="{% url 'comentario_nuevo' %}">💬 Comentario a cliente</a>
-        <a class="btn-secundario" href="{% url 'compra_nueva' %}">🛒 Asociar compra</a>
+        <a class="btn-secundario" href="{% url 'compra_nueva' %}"><svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg> Asociar compra</a>
     </div>
 
     <h2>Productos</h2>

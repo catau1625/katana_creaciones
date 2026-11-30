@@ -13,8 +13,7 @@
         <div class="detalle-info">
             <span class="badge-cat">Servicio</span>
             <h1>{{ producto.nombre }}</h1>
-            <div class="estrellas">★★★★★<small>4.9 · reseñas verificadas</small></div>
-            <p class="precio-grande">${{ producto.precio|intcomma }} <small>CLP · impuestos incluidos</small></p>
+                        <p class="precio-grande">${{ producto.precio|intcomma }} <small>CLP · impuestos incluidos</small></p>
             <p class="descripcion">{{ producto.descripcion }}</p>
             <ul class="checks">
                 <li>Implementación incluida y acompañamiento experto</li>
@@ -30,7 +29,7 @@
             {% if producto.imagen %}
                 <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
             {% else %}
-                <span aria-hidden="true">⚔️</span>
+                <span aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-swords"></use></svg></span>
             {% endif %}
             <span class="dv-badge">Destacado</span>
             <span class="dv-sla">Calidad garantizada</span>
@@ -55,7 +54,7 @@
         {% for r in relacionados %}
         <a class="rel-card" href="{% url 'producto_detalle' r.slug %}">
             <span class="icono-chip {% cycle 'magenta' 'verde' 'naranja' 'cyan' 'violeta' 'ambar' %}">
-                {% cycle '🛠️' '🔐' '📊' '💻' '📶' '☁️' %}
+                <svg class="ico" aria-hidden="true"><use href="#i-{% cycle 'wrench' 'shield' 'chart' 'laptop' 'activity' 'cloud' %}"></use></svg>
             </span>
             <span>
                 <h3>{{ r.nombre }}</h3>
