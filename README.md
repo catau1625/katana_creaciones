@@ -9,6 +9,7 @@ Sitio personal desarrollado en **Django (Python)** con la paleta:
 |---|---|
 | `/` | Inicio con menú y destacados |
 | `/productos/` | Página Web, Aplicaciones, Mantenimiento |
+| carrito | Cotización client-side (localStorage) que pre-carga el formulario de contacto |
 | `/productos/<slug>/` | Detalle de cada producto: descripción, precio y banner |
 | `/proyectos/` | ForestIA, Wisapp, ConceTour3D |
 | `/proyectos/<slug>/` | Cuadro interactivo con iframe del proyecto |

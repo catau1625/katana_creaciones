@@ -7,6 +7,10 @@
 
     <div class="contacto-grid">
         <div class="contacto-card">
+            <div class="aviso-cotizacion" id="aviso-cotizacion" hidden>
+                🛒 <strong>Cotización precargada desde tu carrito.</strong>
+                Revisa el resumen y completa tus datos para enviarla.
+            </div>
             <h2>Envíanos un mensaje</h2>
             <form method="post" enctype="multipart/form-data" class="formulario">
                 {% csrf_token %}

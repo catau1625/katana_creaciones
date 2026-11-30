@@ -45,6 +45,9 @@
                 <a class="btn-cotiza" href="{% url 'contacto' %}">Cotizar ahora</a>
             {% endif %}
         </div>
+        <button class="btn-carrito" id="btnCarrito" aria-label="Abrir carrito de cotización">
+            🛒<span class="carrito-badge" id="carrito-badge" hidden>0</span>
+        </button>
         <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false"><span></span></button>
     </nav>
     <nav class="nav-movil" id="navMovil">
@@ -108,6 +111,27 @@
         </div>
     </footer>
 
+    <div class="carrito-overlay" id="carrito-overlay" hidden></div>
+    <aside class="carrito-drawer" id="carrito-drawer" role="dialog" aria-modal="true" aria-label="Carrito de cotización" hidden>
+        <header class="carrito-cabecera">
+            <h2>Tu cotización</h2>
+            <button type="button" class="carrito-cerrar" aria-label="Cerrar carrito">✕</button>
+        </header>
+        <ul class="carrito-lista" id="carrito-lista"></ul>
+        <footer class="carrito-pie">
+            <div class="carrito-total-fila">
+                <span>Total estimado</span>
+                <strong id="carrito-total">$0</strong>
+            </div>
+            <button type="button" class="btn-principal carrito-btn-cotizar" id="carrito-cotizar" data-url="{% url 'contacto' %}">
+                Solicitar cotización
+            </button>
+            <button type="button" class="carrito-btn-vaciar" id="carrito-vaciar" hidden>Vaciar carrito</button>
+            <p class="carrito-nota">El total es referencial: cada proyecto se cotiza en detalle antes de comenzar.</p>
+        </footer>
+    </aside>
+
+    <script src="{% static 'js/carrito.js' %}" defer></script>
     <script>
         (function () {
             var toggle = document.getElementById('menuToggle');
