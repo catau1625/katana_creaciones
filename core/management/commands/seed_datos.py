@@ -43,7 +43,7 @@ class Command(BaseCommand):
             dict(nombre='ConceTour3D', slug='concetour3d',
                  descripcion='Tour virtual 3D interactivo de la ciudad de '
                              'Concepción con puntos de interés y realidad aumentada.',
-                 url_demo='', destacado=True),
+                 url_demo='https://github.com/catau1625/conceTour3D', destacado=True),
         ]
         for pr in proyectos:
             Proyecto.objects.update_or_create(slug=pr['slug'], defaults=pr)

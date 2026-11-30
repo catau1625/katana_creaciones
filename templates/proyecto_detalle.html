@@ -7,11 +7,18 @@
 <section class="seccion detalle">
     <p class="descripcion">{{ proyecto.descripcion }}</p>
     {% if proyecto.url_demo %}
+    {% if 'github.com' in proyecto.url_demo %}
+    <div class="cuadro-demo placeholder">
+        <p>Este proyecto tiene su código abierto y disponible en GitHub.</p>
+        <p><a class="btn-principal" href="{{ proyecto.url_demo }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-globe"></use></svg> Ver código en GitHub ↗</a></p>
+    </div>
+    {% else %}
     <div class="cuadro-demo">
         <iframe src="{{ proyecto.url_demo }}" title="{{ proyecto.nombre }}"
                 loading="lazy" allowfullscreen></iframe>
     </div>
     <p><a class="btn-secundario" href="{{ proyecto.url_demo }}" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></p>
+    {% endif %}
     {% else %}
     <div class="cuadro-demo placeholder">
         <p>🚧 Pronto agregaremos el demo interactivo de este proyecto.</p>
