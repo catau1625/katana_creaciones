@@ -47,7 +47,14 @@
             <p>{{ p.descripcion|truncatewords:18 }}</p>
             <div class="tarjeta-pie">
                 <span class="precio">desde ${{ p.precio|intcomma }}</span>
-                <a class="link-mas" href="{% url 'producto_detalle' p.slug %}">Ver más →</a>
+                <span class="pie-acciones">
+                    <a class="link-mas" href="{% url 'producto_detalle' p.slug %}">Ver más →</a>
+                    <button class="btn-chico btn-agregar" type="button" data-agregar-carrito
+                            data-id="{{ p.slug }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio }}"
+                            data-unidad="{% if p.slug == 'mantenimiento' %}mes{% else %}proyecto{% endif %}">
+                        Agregar 🛒
+                    </button>
+                </span>
             </div>
         </div>
         {% empty %}

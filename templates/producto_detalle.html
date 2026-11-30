@@ -23,7 +23,11 @@
             </ul>
             <div class="detalle-acciones">
                 <a class="btn-principal" href="{% url 'contacto' %}">Contratar ahora</a>
-                <a class="btn-secundario" href="{% url 'contacto' %}">Agregar al carrito 🛒</a>
+                <button class="btn-secundario" type="button" data-agregar-carrito
+                        data-id="{{ producto.slug }}" data-nombre="{{ producto.nombre }}" data-precio="{{ producto.precio }}"
+                        data-unidad="{% if producto.slug == 'mantenimiento' %}mes{% else %}proyecto{% endif %}">
+                    Agregar al carrito 🛒
+                </button>
             </div>
         </div>
         <div class="detalle-visual g-cyan">

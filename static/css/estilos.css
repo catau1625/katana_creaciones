@@ -793,3 +793,112 @@ footer h4 { font-size: .95rem; margin-bottom: 1rem; color: var(--texto); }
 @media (max-width: 640px) {
     .cuadro-demo-alto { height: 70vh; }
 }
+
+/* ============================================================
+   Carrito de cotización (static/js/carrito.js)
+   ============================================================ */
+
+.btn-carrito {
+    position: relative; background: var(--card-2); border: 1px solid var(--card-borde);
+    border-radius: 999px; width: 42px; height: 42px; font-size: 1.1rem; cursor: pointer;
+    color: var(--texto); transition: border-color .2s, transform .2s; flex-shrink: 0;
+}
+.btn-carrito:hover { border-color: var(--cyan); transform: translateY(-1px); }
+.carrito-badge {
+    position: absolute; top: -6px; right: -6px; background: var(--magenta); color: #fff;
+    border-radius: 999px; min-width: 20px; height: 20px; padding: 0 5px;
+    font-size: .7rem; font-weight: 700; line-height: 20px; text-align: center;
+}
+
+.carrito-overlay {
+    position: fixed; inset: 0; z-index: 90; background: rgba(5, 3, 20, .6);
+    backdrop-filter: blur(2px); opacity: 0; transition: opacity .25s;
+}
+.carrito-overlay.abierto { opacity: 1; }
+.carrito-overlay[hidden] { display: none; }
+
+.carrito-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; width: min(420px, 100vw);
+    background: var(--bg-suave); border-left: 1px solid var(--card-borde);
+    display: flex; flex-direction: column; transform: translateX(100%);
+    transition: transform .3s ease; box-shadow: var(--sombra);
+}
+.carrito-drawer.abierto { transform: translateX(0); }
+.carrito-drawer[hidden] { display: none; }
+
+.carrito-cabecera {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--card-borde);
+}
+.carrito-cabecera h2 { font-size: 1.15rem; }
+.carrito-cerrar {
+    background: none; border: none; color: var(--texto-suave); font-size: 1.1rem;
+    cursor: pointer; padding: .4rem .6rem; border-radius: 8px; transition: color .2s, background .2s;
+}
+.carrito-cerrar:hover { color: var(--magenta); background: rgba(226, 54, 113, .12); }
+
+.carrito-lista { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; list-style: none; display: flex; flex-direction: column; gap: .9rem; }
+.carrito-vacio { text-align: center; color: var(--texto-suave); padding: 3rem 1rem; line-height: 1.8; }
+.carrito-vacio-icono { display: block; font-size: 2.2rem; margin-bottom: .8rem; opacity: .6; }
+
+.carrito-item {
+    background: var(--card); border: 1px solid var(--card-borde); border-radius: var(--radio);
+    padding: .9rem 1rem;
+}
+.carrito-item-info { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .7rem; }
+.carrito-item-precio { font-size: .8rem; color: var(--texto-suave); }
+.carrito-item-acciones { display: flex; align-items: center; gap: .8rem; }
+
+.carrito-cantidad {
+    display: flex; align-items: center; gap: .1rem; background: var(--card-2);
+    border: 1px solid var(--card-borde); border-radius: 999px; padding: .15rem;
+}
+.carrito-cantidad button {
+    width: 30px; height: 30px; border: none; border-radius: 999px; background: transparent;
+    color: var(--texto); font-size: 1rem; cursor: pointer; transition: background .2s;
+}
+.carrito-cantidad button:hover { background: rgba(91, 209, 172, .15); color: var(--cyan); }
+.carrito-cantidad span { min-width: 44px; text-align: center; font-size: .88rem; font-weight: 600; }
+.carrito-cantidad span small { color: var(--texto-suave); font-weight: 400; }
+
+.carrito-item-subtotal { margin-left: auto; color: var(--cyan); font-size: .95rem; }
+.carrito-quitar {
+    background: none; border: none; color: var(--texto-suave); cursor: pointer;
+    padding: .3rem .45rem; border-radius: 8px; font-size: .85rem; transition: color .2s, background .2s;
+}
+.carrito-quitar:hover { color: var(--magenta); background: rgba(226, 54, 113, .12); }
+
+.carrito-pie { border-top: 1px solid var(--card-borde); padding: 1.1rem 1.25rem; }
+.carrito-total-fila {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: .9rem;
+}
+.carrito-total-fila span { color: var(--texto-suave); font-size: .9rem; }
+.carrito-total-fila strong { color: var(--cyan); font-size: 1.3rem; }
+.carrito-btn-cotizar { display: block; width: 100%; text-align: center; padding: .85rem 1rem; }
+.carrito-btn-cotizar:disabled { opacity: .45; cursor: not-allowed; }
+.carrito-btn-vaciar {
+    display: block; width: 100%; margin-top: .5rem; background: none; border: none;
+    color: var(--texto-suave); font-size: .85rem; cursor: pointer; padding: .5rem;
+    transition: color .2s;
+}
+.carrito-btn-vaciar:hover { color: var(--magenta); }
+.carrito-nota { margin-top: .7rem; font-size: .75rem; color: var(--texto-suave); text-align: center; }
+
+/* Aviso de cotización precargada en /contacto/ */
+.aviso-cotizacion {
+    background: rgba(91, 209, 172, .1); border: 1px solid rgba(91, 209, 172, .35);
+    color: var(--cyan); border-radius: var(--radio); padding: .9rem 1.1rem;
+    margin-bottom: 1.2rem; font-size: .9rem;
+}
+.aviso-cotizacion[hidden] { display: none; }
+
+@media (max-width: 680px) {
+    .btn-carrito { width: 38px; height: 38px; font-size: 1rem; }
+}
+
+/* Acciones en pie de tarjeta (botón Agregar al carrito) */
+.pie-acciones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+button.btn-chico { font-family: inherit; }
+button.btn-secundario { font-family: inherit; font-size: .95rem; }
+.btn-agregar { background: rgba(226, 54, 113, .15); border: 1px solid rgba(226, 54, 113, .4); color: var(--magenta); }
+.btn-agregar:hover { background: var(--magenta); color: #fff; border-color: var(--magenta); }
