@@ -697,11 +697,19 @@ footer h4 { font-size: .95rem; margin-bottom: 1rem; color: var(--texto); }
 }
 
 /* ============================================================
+   RESPONSIVE — Navbar compacta (≤900px): el menú completo +
+   botones de auth no caben entre ~681px y ~900px (scrollWidth
+   llegaba a 855px a 768px y cortaba "Cotizar ahora")
+   ============================================================ */
+@media (max-width: 900px) {
+    .menu, .navbar .auth { display: none; }
+    .menu-toggle { display: block; }
+}
+
+/* ============================================================
    RESPONSIVE — Mobile (≤680px)
    ============================================================ */
 @media (max-width: 680px) {
-    .menu, .navbar .auth { display: none; }
-    .menu-toggle { display: block; }
     .navbar { padding: .8rem 1.2rem; }
 
     .hero { padding: 2.8rem 1.2rem 2.6rem; text-align: left; }
