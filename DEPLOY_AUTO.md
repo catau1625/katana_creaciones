@@ -1,176 +1,138 @@
-# Guía de despliegue — katanacreacionesweb.cl (Droplet DigitalOcean)
+# Guía de despliegue y verificación — katanacreacionesweb.cl
 
-> **Escenario confirmado (2026-11-14):** el sitio Katana vive en un **Droplet** (no App Platform).
-> Repo: https://github.com/catau1625/katana_creaciones · Branch: `main`
-> Pendiente: publicar los commits `1c2937f` (videos HD) y `3cc3f12` (demo rediseñado dark).
-
----
-
-## PARTE 1 — Deploy manual AHORA (salir del paso, ~10 min)
-
-### 1.1 Datos que necesitas reunir
-
-| Dato | Dónde conseguirlo |
-|---|---|
-| **IP del Droplet** | DigitalOcean → Droplets → el droplet de Katana |
-| **Usuario SSH** | El que usaste al instalar (`katana`, `root` u otro — según `DO_DEPLOY.md` es `katana`) |
-| **Cómo te autenticas** | ¿Password o llave SSH? Si es password, te lo pedirá al conectar |
-
-### 1.2 Ejecutar el deploy
-
-```bash
-ssh <USUARIO>@<IP_DEL_DROPLET>
-
-# Dentro del droplet:
-cd ~/katana_creaciones          # ajusta si la ruta es otra (p. ej. /opt/katana_creaciones)
-git pull origin main            # trae 1c2937f + 3cc3f12
-source venv/bin/activate        # o: source venv/bin/activate.fish según tu shell
-pip install -r requirements.txt
-python manage.py migrate --noinput
-python manage.py collectstatic --noinput
-```
-
-### 1.3 Reiniciar la aplicación
-
-Depende de cómo corre Gunicorn en ese droplet. Probar en orden:
-
-```bash
-# Opción A: servicio systemd
-sudo systemctl restart gunicorn
-
-# Opción B: si el servicio tiene otro nombre, listar:
-systemctl list-units --type=service | grep -iE "gunicorn|katana|uwsgi"
-
-# Opción C: si corre con tmux/nohup a mano (ver procesos):
-ps aux | grep -i gunicorn
-# → matar y relanzar según el comando que se vea en el proceso
-```
-
-### 1.4 Verificar que quedó publicado
-
-```bash
-curl -s https://katanacreacionesweb.cl/proyectos/forestia/ | grep -c "crecimiento.mp4"
-# 1 = deploy OK con videos HD
-
-curl -s https://katanacreacionesweb.cl/static/forestia/demo.html | grep -c "kimi-icon"
-# 0 = demo rediseñado activo (ya no depende del runtime de widgets)
-```
-
-> ⚠️ **Si el `collectstatic` usa manifiesto** (whitenoise `CompressedManifestStaticFilesStorage` cuando `DEBUG=False`): debe correrse en cada deploy, tal como arriba. Sin eso, los CSS/JS nuevos no se servirán.
+> **Actualizado: 2026-12-01** · Repo: https://github.com/catau1625/katana_creaciones · Branch: `main`
+> **Estado: ✅ AUTO-DEPLOY ACTIVO.** Cada `git push` a `main` despliega solo en ~18 s.
 
 ---
 
-## PARTE 2 — Auto-deploy con GitHub Actions (para no volver a hacer lo anterior a mano)
+## PARTE 0 — Estado actual
 
-Una vez hecho el manual y verificado, automatizar. Es el mismo mecanismo que ya funciona en el repo ForestIA (deploy en ~58 s por push).
+- **Hosting**: Droplet DigitalOcean `143.198.173.51` (nginx → gunicorn → Django 4.2, app en `/home/katana/katana_creaciones`).
+- **BD**: Supabase (PostgreSQL) vía `DATABASE_URL` en `/home/katana/katana_creaciones/.env` (NO está en git).
+- **Auto-deploy**: `.github/workflows/deploy.yml` → GitHub Actions conecta por SSH como usuario `katana`, hace `git reset --hard origin/main` + `pip install` + `migrate` + `collectstatic` + `sudo systemctl restart gunicorn`. Probado en verde el 2026-11-14 y en cada push posterior.
+- **Acceso del dueño al droplet**: consola web de DigitalOcean (SSH root por clave está deshabilitado; los comandos se corren directo en la consola, sin prefijo `ssh`).
 
-### 2.1 Preparar acceso SSH dedicado al droplet
+---
 
-En tu Mac:
+## PARTE 1 — Flujo normal de trabajo (lo de siempre)
 
-```bash
-# Si no existe ya una clave para este droplet:
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_katana -N "" -C "katana-deploy"
-cat ~/.ssh/id_ed25519_katana.pub
-```
-
-Copiar la salida y agregarla en el droplet:
-
-```bash
-ssh <USUARIO>@<IP_DEL_DROPLET>
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-echo "PEGA_AQUI_LA_CLAVE_PUBLICA" >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-```
-
-Probar desde el Mac (sin password):
+1. Hacer cambios → `git commit` → `git push origin main`.
+2. GitHub Actions despliega solo (~18 s). Ver runs en la pestaña **Actions**.
+3. Verificación rápida:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_katana <USUARIO>@<IP_DEL_DROPLET> "echo OK"
+curl -s -o /dev/null -w "%{http_code}\n" https://katanacreacionesweb.cl/   # esperado: 200
 ```
 
-### 2.2 Crear los secretos en GitHub
+> ⚠️ **Truco de verificación**: Whitenoise hashea los estáticos (`crecimiento.57934cdac0a9.mp4`).
+> Para grepear contenido en el HTML, busca el nombre **sin extensión**: `grep -c "crecimiento"`, no `grep "crecimiento.mp4"`.
 
-En https://github.com/catau1625/katana_creaciones → **Settings → Secrets and variables → Actions → New repository secret**:
+---
+
+## PARTE 2 — Deploy MANUAL (fallback, solo si el pipeline falla)
+
+En la consola web del droplet (como root):
+
+```bash
+su - katana -c "cd /home/katana/katana_creaciones && git fetch origin && git reset --hard origin/main && ./venv/bin/pip install -r requirements.txt && ./venv/bin/python manage.py migrate --noinput && ./venv/bin/python manage.py collectstatic --noinput"
+systemctl restart gunicorn
+```
+
+Logs útiles:
+
+```bash
+journalctl -u gunicorn -n 100          # logs de la app
+tail -50 /var/log/nginx/error.log      # logs de nginx
+systemctl status gunicorn nginx        # estado de servicios
+```
+
+---
+
+## PARTE 2b — Recrear el auto-deploy desde cero (referencia)
+
+### Secretos del repo (GitHub → Settings → Secrets and variables → Actions)
 
 | Secreto | Valor |
 |---|---|
-| `KATANA_HOST` | IP del droplet |
-| `KATANA_USER` | usuario SSH |
-| `KATANA_SSH_KEY` | contenido completo de `~/.ssh/id_ed25519_katana` (la **privada**) |
+| `KATANA_HOST` | `143.198.173.51` |
+| `KATANA_USER` | `katana` |
+| `KATANA_SSH_KEY` | Clave privada ed25519 (pareja de `~/.ssh/katana_deploy.pub` en el Mac del dueño) |
 
-```bash
-# Para copiar la privada completa al portapapeles (Mac):
-cat ~/.ssh/id_ed25519_katana | pbcopy
-```
+> ⚠️ Pegar la clave privada a mano es propenso a errores (`ssh: no key found`). Mejor desde el Mac:
+> `gh secret set KATANA_SSH_KEY --repo catau1625/katana_creaciones < ~/.ssh/katana_deploy`
 
-### 2.3 Crear el workflow
+### En el droplet (ya aplicado el 2026-11-14)
 
-Archivo nuevo `.github/workflows/deploy.yml` en el repo:
-
-```yaml
-name: Deploy to Droplet
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Desplegar vía SSH
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.KATANA_HOST }}
-          username: ${{ secrets.KATANA_USER }}
-          key: ${{ secrets.KATANA_SSH_KEY }}
-          script: |
-            set -e
-            cd ~/katana_creaciones
-            git fetch origin
-            git reset --hard origin/main
-            source venv/bin/activate
-            pip install -r requirements.txt
-            python manage.py migrate --noinput
-            python manage.py collectstatic --noinput
-            sudo systemctl restart gunicorn
-```
-
-> **Ajustes posibles según el servidor** (verificarlos en el deploy manual de la Parte 1):
-> - Ruta del repo (`cd ~/katana_creaciones`)
-> - Nombre del servicio (`gunicorn` — anotar el real de la Opción 1.3-B)
-> - Si el usuario no tiene sudo sin password: agregarlo a sudoers con `NOPASSWD` solo para systemctl, o ejecutar el reinicio con otro mecanismo.
-
-### 2.4 Probar el pipeline
-
-```bash
-git commit --allow-empty -m "probar auto-deploy"
-git push
-```
-
-Luego: GitHub → repo → pestaña **Actions** → debe salir un run verde → verificar con el `curl` del paso 1.4.
-
-A partir de ahí: **cada push a `main` se publica solo.**
+- Clave pública en `/home/katana/.ssh/authorized_keys` (permisos 700/600, dueño `katana`).
+- `sudo` sin contraseña para el reinicio: `/etc/sudoers.d/katana-gunicorn` →
+  `katana ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart gunicorn`
 
 ---
 
-## PARTE 3 — Referencia rápida de mantenimiento
+## PARTE 3 — Verificación responsive / front-end (aprendizajes 2026-12-01)
 
-| Tarea | Comando / lugar |
+### Breakpoints del sitio
+
+| Rango | Layout |
 |---|---|
-| Ver si hay commits sin publicar | `git log origin/main..HEAD` (local) o comparar en GitHub |
-| Forzar deploy manual | GitHub → Actions → "Deploy to Droplet" → **Run workflow** |
-| Ver logs del servidor | `ssh <USUARIO>@<IP> 'sudo journalctl -u gunicorn -n 100'` |
-| Ver logs de Nginx | `ssh <USUARIO>@<IP> 'sudo tail -50 /var/log/nginx/error.log'` |
-| La BD de producción es **Supabase** | Nunca usar `db.sqlite3` local; las migraciones corren contra Supabase vía `DATABASE_URL` del `.env` del droplet |
+| ≤ 900px | Navbar compacta: logo + carrito + menú hamburguesa ☰ |
+| ≤ 1024px | Hero y grills a una columna |
+| ≤ 680px | Ajustes móviles (buscador apilado, stats 2 col, footer 1 col) |
 
-## Checklist
+> 📌 **Regla de oro del navbar**: el menú completo (logo + 4 enlaces + 2 botones auth + carrito)
+> necesita ~855px. Por eso el hamburguesa entra a los 900px, NO a los 680px.
+> Si se agregan más elementos al navbar, re-medir antes de bajar el breakpoint.
 
-- [ ] 1.2 Deploy manual ejecutado (commits 1c2937f y 3cc3f12)
-- [ ] 1.4 Verificación `crecimiento.mp4` = 1 y `kimi-icon` = 0
-- [ ] 2.1 Clave SSH dedicada probada (`echo OK` sin password)
-- [ ] 2.2 Secretos `KATANA_HOST` / `KATANA_USER` / `KATANA_SSH_KEY` creados
-- [ ] 2.3 Workflow `.github/workflows/deploy.yml` commiteado y pusheado
-- [ ] 2.4 Run de prueba verde + verificación pública
+### Cómo medir overflow horizontal (lo que usamos)
+
+```js
+// En consola del navegador (o vía CDP):
+const vw = window.innerWidth;
+document.querySelectorAll('*').forEach(el => {
+  const r = el.getBoundingClientRect();
+  if (r.right > vw + 1) console.log(el.tagName, el.className, Math.round(r.right));
+});
+// Ojo: revisar r.right, NO solo r.width — un elemento puede ser angosto
+// pero estar empujado más allá del borde derecho (así se encontró el bug del navbar).
+```
+
+### ⚠️ Trampa de Chrome headless en screenshots
+
+`chrome --headless --screenshot --window-size=390,844` **fuerza un layout mínimo de 500px**
+en modo desktop y recorta la imagen → simula un overflow falso. Para verificar móvil de verdad,
+usar CDP con `Emulation.setDeviceMetricsOverride { mobile: true }` o DevTools del navegador.
+Con esa emulación se confirmó que el sitio NO tiene overflow a 390px.
+
+### Carrito de cotización
+
+- Botón navbar: fondo/borde menta (`rgba(91,209,172,...)`) para que destaque sobre el fondo oscuro.
+- Drawer: `width: min(420px, 100vw)` → pantalla completa en móvil (UX intencional).
+- Precios en JS: `Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' })` → `$350.000`.
+
+### Precios en formato chileno
+
+`intcomma` de Django con `es-CL` inserta un **espacio duro U+00A0** entre miles (`$350 000`,
+los ceros se ven "alejados"). Se usa el filtro propio `{% load formato %}` + `{{ p.precio|clp }}`
+(`core/templatetags/formato.py`) que da `$350.000`. Aplicado en `productos.html`, `inicio.html`
+y `producto_detalle.html`. **No volver a usar `intcomma` para precios.**
+
+---
+
+## PARTE 4 — Referencia rápida
+
+| Qué | URL / dato |
+|---|---|
+| Repo | https://github.com/catau1625/katana_creaciones |
+| Sitio | https://katanacreacionesweb.cl |
+| Página ForestIA (tabs + videos + demo embebido) | https://katanacreacionesweb.cl/proyectos/forestia/ |
+| App ForestIA | https://forestia.katanacreacionesweb.cl (Droplet `159.89.138.58`, auto-deploy propio) |
+| Admin / Panel | `/admin/` · `/panel/` |
+| `.env` de producción | `/home/katana/katana_creaciones/.env` (solo en el droplet) |
+
+## Checklist de mantenimiento
+
+- [x] Auto-deploy activo y probado (2026-11-14)
+- [x] Catálogo limpio: solo 3 servicios y 3 proyectos reales (seed desactivado, 2026-11-14)
+- [x] Front-end: logo oficial, paleta de marca, precios CLP, carrito visible (2026-12-01)
+- [x] Responsive verificado con emulación real: móvil 390 / tablet 768 / desktop (2026-12-01)
+- [ ] (Opcional) Crear superusuario de ForestIA: `ssh root@159.89.138.58 'cd /opt/forestia && docker compose exec -T web python manage.py createsuperuser'`
