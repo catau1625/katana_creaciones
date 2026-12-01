@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize formato %}
 {% block title %}Inicio — Katana Creaciones Web{% endblock %}
 {% block content %}
 <section class="hero">
@@ -46,7 +46,7 @@
             <h3>{{ p.nombre }}</h3>
             <p>{{ p.descripcion|truncatewords:18 }}</p>
             <div class="tarjeta-pie">
-                <span class="precio">desde ${{ p.precio|intcomma }}</span>
+                <span class="precio">desde ${{ p.precio|clp }}</span>
                 <span class="pie-acciones">
                     <a class="link-mas" href="{% url 'producto_detalle' p.slug %}">Ver más →</a>
                     <button class="btn-chico btn-agregar" type="button" data-agregar-carrito

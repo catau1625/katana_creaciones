@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize formato %}
 {% block title %}{{ producto.nombre }} — Katana Creaciones Web{% endblock %}
 {% block content %}
 <section class="seccion">
@@ -13,7 +13,7 @@
         <div class="detalle-info">
             <span class="badge-cat">Servicio</span>
             <h1>{{ producto.nombre }}</h1>
-                        <p class="precio-grande">${{ producto.precio|intcomma }} <small>CLP · impuestos incluidos</small></p>
+                        <p class="precio-grande">${{ producto.precio|clp }} <small>CLP · impuestos incluidos</small></p>
             <p class="descripcion">{{ producto.descripcion }}</p>
             <ul class="checks">
                 <li>Implementación incluida y acompañamiento experto</li>
@@ -45,7 +45,7 @@
     <h2>Especificaciones del servicio</h2>
     <table class="specs">
         <tr><td>Alcance</td><td>{{ producto.descripcion|truncatewords:30 }}</td></tr>
-        <tr><td>Precio</td><td>${{ producto.precio|intcomma }} CLP · pago único o mensual según plan</td></tr>
+        <tr><td>Precio</td><td>${{ producto.precio|clp }} CLP · pago único o mensual según plan</td></tr>
         <tr><td>Soporte</td><td>Atención directa · respuesta en menos de 24h hábiles</td></tr>
         <tr><td>Garantía</td><td>30 días de devolución · satisfacción garantizada</td></tr>
     </table>
@@ -65,7 +65,7 @@
                 <p>{{ r.descripcion|truncatewords:8 }}</p>
             </span>
             <span class="rel-pie">
-                <span class="precio">desde ${{ r.precio|intcomma }}</span><br>
+                <span class="precio">desde ${{ r.precio|clp }}</span><br>
                 <span class="link-mas">Ver →</span>
             </span>
         </a>

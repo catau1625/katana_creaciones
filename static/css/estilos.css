@@ -527,6 +527,7 @@ img { max-width: 100%; }
 }
 .cuadro-demo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .cuadro-demo.placeholder { padding: 4rem 1rem; text-align: center; color: var(--cyan); }
+.cuadro-demo.placeholder p + p { margin-top: 1.6rem; }
 
 /* ---------- Contacto ---------- */
 .contacto-grid {
@@ -813,11 +814,11 @@ footer h4 { font-size: .95rem; margin-bottom: 1rem; color: var(--texto); }
    ============================================================ */
 
 .btn-carrito {
-    position: relative; background: var(--card-2); border: 1px solid var(--card-borde);
+    position: relative; background: rgba(91, 209, 172, .16); border: 1px solid rgba(91, 209, 172, .55);
     border-radius: 999px; width: 42px; height: 42px; font-size: 1.1rem; cursor: pointer;
-    color: var(--texto); transition: border-color .2s, transform .2s; flex-shrink: 0;
+    color: var(--cyan); transition: border-color .2s, transform .2s, background .2s; flex-shrink: 0;
 }
-.btn-carrito:hover { border-color: var(--cyan); transform: translateY(-1px); }
+.btn-carrito:hover { border-color: var(--cyan); background: rgba(91, 209, 172, .3); transform: translateY(-1px); }
 .carrito-badge {
     position: absolute; top: -6px; right: -6px; background: var(--magenta); color: #fff;
     border-radius: 999px; min-width: 20px; height: 20px; padding: 0 5px;
